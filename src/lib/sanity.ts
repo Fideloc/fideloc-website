@@ -9,6 +9,7 @@ import {
   PAGE_BY_SLUG_QUERY,
   PRODUCT_BY_SLUG_QUERY,
   PRODUCTS_BY_CATEGORY_QUERY,
+  SELECTION_QUERY,
   SITE_SETTINGS_QUERY,
 } from "./sanity.queries";
 import type {
@@ -18,6 +19,7 @@ import type {
   PAGE_BY_SLUG_QUERY_RESULT,
   PRODUCT_BY_SLUG_QUERY_RESULT,
   PRODUCTS_BY_CATEGORY_QUERY_RESULT,
+  SELECTION_QUERY_RESULT,
   SITE_SETTINGS_QUERY_RESULT,
 } from "./sanity.types";
 
@@ -64,6 +66,12 @@ export async function getProductBySlug(slug: string) {
 export async function getAllProductSlugs() {
   return loadQuery<ALL_PRODUCT_SLUGS_QUERY_RESULT>({
     query: ALL_PRODUCT_SLUGS_QUERY,
+  });
+}
+
+export async function getSelection() {
+  return loadQuery<SELECTION_QUERY_RESULT>({
+    query: SELECTION_QUERY,
   });
 }
 

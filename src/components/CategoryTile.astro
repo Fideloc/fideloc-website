@@ -1,0 +1,61 @@
+---
+import { IconArrowRight } from "@tabler/icons-react";
+
+interface Props {
+  name: string;
+  slug: string;
+  description?: string | null;
+  imageUrl?: string | null;
+  class?: string;
+}
+
+const { name, slug, description, imageUrl, class: className } = Astro.props;
+---
+
+<a
+  href={`/produits/${slug}`}
+  class:list={[
+    "group bg-secondary relative isolate block overflow-hidden rounded-xl",
+    className,
+  ]}
+>
+  {
+    imageUrl ? (
+      <img
+        src={imageUrl}
+        alt=""
+        loading="lazy"
+        class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+      />
+    ) : (
+      <div class="bg-muted absolute inset-0" />
+    )
+  }
+
+  <div
+    class="from-primary/95 via-primary/25 absolute inset-0 bg-gradient-to-t to-transparent"
+  >
+  </div>
+
+  <span
+    class="text-primary group-hover:bg-brand-accent absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 transition duration-300 ease-out group-hover:-rotate-45 group-hover:text-white"
+    aria-hidden="true"
+  >
+    <IconArrowRight size={16} />
+  </span>
+
+  <div class="absolute inset-x-0 bottom-0 p-4 md:p-5">
+    <h3
+      class="font-heading text-lg leading-tight font-semibold text-white md:text-xl"
+    >
+      {name}
+    </h3>
+    {
+      description && (
+        <p class="mt-1 line-clamp-2 text-[13px] leading-snug text-white/75">
+          {description}
+        </p>
+      )
+    }
+  </div>
+</a>

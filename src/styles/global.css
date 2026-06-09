@@ -9,57 +9,57 @@
   --radius: 0.45rem;
 
   /* Brand palette */
-  --brand-accent: #e07a2f;
+  --brand-accent: #e8743c;
   --brand-accent-foreground: #ffffff;
 
-  /* Core */
-  --background: #f7f8fa;
-  --foreground: #1e293b;
+  /* Core — warm, boutique cream */
+  --background: #f5f1ea;
+  --foreground: #14171f;
 
-  /* Surfaces */
-  --card: #ffffff;
-  --card-foreground: #1e293b;
-  --popover: #ffffff;
-  --popover-foreground: #1e293b;
+  /* Surfaces — warm paper */
+  --card: #fffcf6;
+  --card-foreground: #14171f;
+  --popover: #fffcf6;
+  --popover-foreground: #14171f;
 
   /* Primary = Navy */
-  --primary: #1a2b4a;
+  --primary: #0e1f3c;
   --primary-foreground: #ffffff;
 
-  /* Secondary & Muted = light navy tint */
-  --secondary: #eef1f5;
-  --secondary-foreground: #1a2b4a;
-  --muted: #eef1f5;
-  --muted-foreground: #6b7280;
+  /* Secondary & Muted = warm cream tint */
+  --secondary: #ede6d9;
+  --secondary-foreground: #0e1f3c;
+  --muted: #ede6d9;
+  --muted-foreground: #6e7280;
 
   /* Accent = subtle warm tint for hover states */
-  --accent: #fdf4ed;
-  --accent-foreground: #1a2b4a;
+  --accent: #fbf1e8;
+  --accent-foreground: #0e1f3c;
 
   /* Destructive */
   --destructive: oklch(0.577 0.245 27.325);
 
-  /* Borders & Input */
-  --border: #d5dbe5;
-  --input: #d5dbe5;
-  --ring: #1a2b4a;
+  /* Borders & Input — warm sand line */
+  --border: #e2dbcb;
+  --input: #e2dbcb;
+  --ring: #0e1f3c;
 
   /* Charts */
-  --chart-1: #1a2b4a;
-  --chart-2: #e07a2f;
-  --chart-3: #2d4a7a;
+  --chart-1: #0e1f3c;
+  --chart-2: #e8743c;
+  --chart-3: #16294e;
   --chart-4: #f0a060;
-  --chart-5: #6b7280;
+  --chart-5: #6e7280;
 
   /* Sidebar */
-  --sidebar: #f7f8fa;
-  --sidebar-foreground: #1e293b;
-  --sidebar-primary: #1a2b4a;
+  --sidebar: #f5f1ea;
+  --sidebar-foreground: #14171f;
+  --sidebar-primary: #0e1f3c;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #fdf4ed;
-  --sidebar-accent-foreground: #1a2b4a;
-  --sidebar-border: #d5dbe5;
-  --sidebar-ring: #1a2b4a;
+  --sidebar-accent: #fbf1e8;
+  --sidebar-accent-foreground: #0e1f3c;
+  --sidebar-border: #e2dbcb;
+  --sidebar-ring: #0e1f3c;
 }
 
 .dark {

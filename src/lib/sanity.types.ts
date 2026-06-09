@@ -37,13 +37,31 @@ export type SiteSettings = {
   deliveryFeeText?: string;
   heroHeadline?: string;
   heroHeadlineAccent?: string;
+  heroHeadlineStrike?: string;
   heroDescription?: string;
   heroPrimaryCta?: string;
   heroSecondaryCta?: string;
+  heroStats?: Array<{
+    value?: string;
+    label?: string;
+    _key: string;
+  }>;
   howItWorksTitle?: string;
   howItWorksContactLabel?: string;
   howItWorksSteps?: Array<{
-    number?: string;
+    icon?:
+      | "search"
+      | "quote"
+      | "calendar"
+      | "delivery"
+      | "package"
+      | "phone"
+      | "location"
+      | "clock"
+      | "check"
+      | "return"
+      | "smile"
+      | "sparkles";
     title?: string;
     description?: string;
     _key: string;
@@ -66,6 +84,13 @@ export type SiteSettings = {
   }>;
 };
 
+export type ProductReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "product";
+};
+
 export type Page = {
   _id: string;
   _type: "page";
@@ -81,6 +106,7 @@ export type Page = {
     | "productsIndex"
     | "productCategory"
     | "productDetail"
+    | "selection"
     | "moodboard";
   intro?: string;
   content?: Array<{
@@ -101,6 +127,11 @@ export type Page = {
     _type: "block";
     _key: string;
   }>;
+  essentials?: Array<
+    {
+      _key: string;
+    } & ProductReference
+  >;
   labels?: {
     sectionTitle?: string;
     categoriesViewAllLabel?: string;
@@ -156,6 +187,9 @@ export type Page = {
     priceWeekShortSuffix?: string;
     quoteCtaLabel?: string;
     backToCategoryPrefix?: string;
+    essentialsViewAllLabel?: string;
+    essentialsPricePrefix?: string;
+    essentialsPriceSuffix?: string;
   };
 };
 
@@ -359,6 +393,7 @@ export type Geopoint = {
 export type AllSanitySchemaTypes =
   | PageReference
   | SiteSettings
+  | ProductReference
   | Page
   | Slug
   | CategoryReference
@@ -378,7 +413,7 @@ export type AllSanitySchemaTypes =
 
 // Source: src/lib/sanity.queries.ts
 // Variable: SITE_SETTINGS_QUERY
-// Query: *[_type == "siteSettings"][0]{  companyName, slogan, phone, email, serviceArea, deliveryFeeLabel, deliveryFeeText,  heroHeadline, heroHeadlineAccent, heroDescription, heroPrimaryCta, heroSecondaryCta,  howItWorksTitle, howItWorksContactLabel,  howItWorksSteps[]{ _key, number, title, description },  footerCategoriesLabel, footerCompanyLabel, footerLegalLabel, footerBackToTopLabel,  navigation[]{ _key, label, url, page->{ title, "slug": slug.current } },  footerLinks[]{ _key, label, url, page->{ title, "slug": slug.current } }}
+// Query: *[_type == "siteSettings"][0]{  companyName, slogan, phone, email, serviceArea, deliveryFeeLabel, deliveryFeeText,  heroHeadline, heroHeadlineAccent, heroHeadlineStrike, heroDescription, heroPrimaryCta, heroSecondaryCta,  heroStats[]{ _key, value, label },  howItWorksTitle, howItWorksContactLabel,  howItWorksSteps[]{ _key, icon, title, description },  footerCategoriesLabel, footerCompanyLabel, footerLegalLabel, footerBackToTopLabel,  navigation[]{ _key, label, url, page->{ title, "slug": slug.current } },  footerLinks[]{ _key, label, url, page->{ title, "slug": slug.current } }}
 export type SITE_SETTINGS_QUERY_RESULT = {
   companyName: string | null;
   slogan: string | null;
@@ -389,14 +424,33 @@ export type SITE_SETTINGS_QUERY_RESULT = {
   deliveryFeeText: string | null;
   heroHeadline: string | null;
   heroHeadlineAccent: string | null;
+  heroHeadlineStrike: string | null;
   heroDescription: string | null;
   heroPrimaryCta: string | null;
   heroSecondaryCta: string | null;
+  heroStats: Array<{
+    _key: string;
+    value: string | null;
+    label: string | null;
+  }> | null;
   howItWorksTitle: string | null;
   howItWorksContactLabel: string | null;
   howItWorksSteps: Array<{
     _key: string;
-    number: string | null;
+    icon:
+      | "calendar"
+      | "check"
+      | "clock"
+      | "delivery"
+      | "location"
+      | "package"
+      | "phone"
+      | "quote"
+      | "return"
+      | "search"
+      | "smile"
+      | "sparkles"
+      | null;
     title: string | null;
     description: string | null;
   }> | null;
@@ -540,6 +594,34 @@ export type ALL_PRODUCT_SLUGS_QUERY_RESULT = Array<{
 }>;
 
 // Source: src/lib/sanity.queries.ts
+// Variable: SELECTION_QUERY
+// Query: *[_type == "page" && slug.current == "selection"][0]{  _id, title, "slug": slug.current,  "viewAllLabel": labels.essentialsViewAllLabel,  "pricePrefix": labels.essentialsPricePrefix,  "priceSuffix": labels.essentialsPriceSuffix,  essentials[]->{    _id, name, code, "slug": slug.current,    "categorie": category->slug.current,    dimensions, capacity, priceWeek, priceWeekend,    "description": pt::text(description),    images[0]{ asset, alt }  }}
+export type SELECTION_QUERY_RESULT = {
+  _id: string;
+  title: string | null;
+  slug: string | null;
+  viewAllLabel: string | null;
+  pricePrefix: string | null;
+  priceSuffix: string | null;
+  essentials: Array<{
+    _id: string;
+    name: string | null;
+    code: string | null;
+    slug: string | null;
+    categorie: string | null;
+    dimensions: string | null;
+    capacity: number | null;
+    priceWeek: number | null;
+    priceWeekend: number | null;
+    description: string;
+    images: {
+      asset: SanityImageAssetReference | null;
+      alt: string | null;
+    } | null;
+  }> | null;
+} | null;
+
+// Source: src/lib/sanity.queries.ts
 // Variable: PAGE_BY_SLUG_QUERY
 // Query: *[_type == "page" && slug.current == $slug][0]{  _id,  title,  "slug": slug.current,  template,  intro,  labels{    sectionTitle,    categoriesViewAllLabel,    aboutTeaserHeadlineLine1,    aboutTeaserHeadlineLine2,    aboutTeaserSecondParagraph,    aboutTeaserBadge,    aboutTeaserCtaLabel,    quoteCtaBadge,    quoteCtaHeadlineLine1,    quoteCtaHeadlineLine2,    quoteCtaDescription,    quoteCtaButtonLabel,    backLabel,    reservationTitle,    phoneLabel,    emailLabel,    serviceAreaLabel,    formContactSectionTitle,    formNeedSectionTitle,    formDetailsSectionTitle,    formNameLabel,    formNamePlaceholder,    formEmailLabel,    formEmailPlaceholder,    formPhoneLabel,    formPhonePlaceholder,    formCategoryLabel,    formCategoryPlaceholder,    formDateRangeLabel,    formDateStartA11yLabel,    formDateEndA11yLabel,    formDeliveryLabel,    formDeliveryDescription,    formMessageLabel,    formMessagePlaceholder,    formSubmitLabel,    formSubmitLoadingLabel,    formSubmitDisclaimer,    formSuccessTitle,    formSuccessMessage,    formSuccessNewRequestLabel,    formGenericError,    emptyState,    breadcrumbCatalogLabel,    specDimensionsLabel,    productCodeLabel,    specCapacityLabel,    capacityUnit,    priceWeekendSuffix,    priceWeekSuffix,    priceWeekendShortSuffix,    priceWeekShortSuffix,    quoteCtaLabel,    backToCategoryPrefix  },  content}
 export type PAGE_BY_SLUG_QUERY_RESULT = {
@@ -553,6 +635,7 @@ export type PAGE_BY_SLUG_QUERY_RESULT = {
     | "productCategory"
     | "productDetail"
     | "productsIndex"
+    | "selection"
     | "standard"
     | null;
   intro: string | null;
@@ -636,12 +719,13 @@ export type PAGE_BY_SLUG_QUERY_RESULT = {
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    '*[_type == "siteSettings"][0]{\n  companyName, slogan, phone, email, serviceArea, deliveryFeeLabel, deliveryFeeText,\n  heroHeadline, heroHeadlineAccent, heroDescription, heroPrimaryCta, heroSecondaryCta,\n  howItWorksTitle, howItWorksContactLabel,\n  howItWorksSteps[]{ _key, number, title, description },\n  footerCategoriesLabel, footerCompanyLabel, footerLegalLabel, footerBackToTopLabel,\n  navigation[]{ _key, label, url, page->{ title, "slug": slug.current } },\n  footerLinks[]{ _key, label, url, page->{ title, "slug": slug.current } }\n}': SITE_SETTINGS_QUERY_RESULT;
+    '*[_type == "siteSettings"][0]{\n  companyName, slogan, phone, email, serviceArea, deliveryFeeLabel, deliveryFeeText,\n  heroHeadline, heroHeadlineAccent, heroHeadlineStrike, heroDescription, heroPrimaryCta, heroSecondaryCta,\n  heroStats[]{ _key, value, label },\n  howItWorksTitle, howItWorksContactLabel,\n  howItWorksSteps[]{ _key, icon, title, description },\n  footerCategoriesLabel, footerCompanyLabel, footerLegalLabel, footerBackToTopLabel,\n  navigation[]{ _key, label, url, page->{ title, "slug": slug.current } },\n  footerLinks[]{ _key, label, url, page->{ title, "slug": slug.current } }\n}': SITE_SETTINGS_QUERY_RESULT;
     '*[_type == "category"] | order(order asc){\n  _id, name, "slug": slug.current, description, order, image{ asset, alt, hotspot, crop }\n}': ALL_CATEGORIES_QUERY_RESULT;
     '*[_type == "category" && slug.current == $slug][0]{\n  _id, name, "slug": slug.current, description\n}': CATEGORY_BY_SLUG_QUERY_RESULT;
     '*[_type == "product" && category._ref == $categoryId] | order(order asc){\n  _id, name, code, "slug": slug.current, dimensions, capacity,\n  priceWeek, priceWeekend, images[0]{ asset, alt }, description\n}': PRODUCTS_BY_CATEGORY_QUERY_RESULT;
     '*[_type == "product" && slug.current == $slug][0]{\n  _id, name, code, "slug": slug.current,\n  category->{ _id, name, "slug": slug.current },\n  images[]{ asset, alt, hotspot, crop, _key },\n  description, dimensions, capacity, priceWeek, priceWeekend\n}': PRODUCT_BY_SLUG_QUERY_RESULT;
     '*[_type == "product"]{\n  "slug": slug.current, "categorie": category->slug.current\n}': ALL_PRODUCT_SLUGS_QUERY_RESULT;
+    '*[_type == "page" && slug.current == "selection"][0]{\n  _id, title, "slug": slug.current,\n  "viewAllLabel": labels.essentialsViewAllLabel,\n  "pricePrefix": labels.essentialsPricePrefix,\n  "priceSuffix": labels.essentialsPriceSuffix,\n  essentials[]->{\n    _id, name, code, "slug": slug.current,\n    "categorie": category->slug.current,\n    dimensions, capacity, priceWeek, priceWeekend,\n    "description": pt::text(description),\n    images[0]{ asset, alt }\n  }\n}': SELECTION_QUERY_RESULT;
     '*[_type == "page" && slug.current == $slug][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  template,\n  intro,\n  labels{\n    sectionTitle,\n    categoriesViewAllLabel,\n    aboutTeaserHeadlineLine1,\n    aboutTeaserHeadlineLine2,\n    aboutTeaserSecondParagraph,\n    aboutTeaserBadge,\n    aboutTeaserCtaLabel,\n    quoteCtaBadge,\n    quoteCtaHeadlineLine1,\n    quoteCtaHeadlineLine2,\n    quoteCtaDescription,\n    quoteCtaButtonLabel,\n    backLabel,\n    reservationTitle,\n    phoneLabel,\n    emailLabel,\n    serviceAreaLabel,\n    formContactSectionTitle,\n    formNeedSectionTitle,\n    formDetailsSectionTitle,\n    formNameLabel,\n    formNamePlaceholder,\n    formEmailLabel,\n    formEmailPlaceholder,\n    formPhoneLabel,\n    formPhonePlaceholder,\n    formCategoryLabel,\n    formCategoryPlaceholder,\n    formDateRangeLabel,\n    formDateStartA11yLabel,\n    formDateEndA11yLabel,\n    formDeliveryLabel,\n    formDeliveryDescription,\n    formMessageLabel,\n    formMessagePlaceholder,\n    formSubmitLabel,\n    formSubmitLoadingLabel,\n    formSubmitDisclaimer,\n    formSuccessTitle,\n    formSuccessMessage,\n    formSuccessNewRequestLabel,\n    formGenericError,\n    emptyState,\n    breadcrumbCatalogLabel,\n    specDimensionsLabel,\n    productCodeLabel,\n    specCapacityLabel,\n    capacityUnit,\n    priceWeekendSuffix,\n    priceWeekSuffix,\n    priceWeekendShortSuffix,\n    priceWeekShortSuffix,\n    quoteCtaLabel,\n    backToCategoryPrefix\n  },\n  content\n}': PAGE_BY_SLUG_QUERY_RESULT;
   }
 }

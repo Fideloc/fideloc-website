@@ -1,0 +1,80 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import ProductTile from "./ProductTile.astro";
+import ArrowLink from "./ArrowLink.astro";
+import type { PRODUCTS_BY_CATEGORY_QUERY_RESULT } from "../lib/sanity.types";
+
+type EssentialProduct = {
+  _id: string;
+  name: string | null;
+  slug: string | null;
+  categorie: string | null;
+  description: string | null;
+  dimensions: string | null;
+  priceWeek: number | null;
+  priceWeekend: number | null;
+  images: PRODUCTS_BY_CATEGORY_QUERY_RESULT[number]["images"];
+};
+
+interface Props {
+  title?: string | null;
+  viewAllLabel?: string | null;
+  pricePrefix?: string | null;
+  priceSuffix?: string | null;
+  products: EssentialProduct[];
+}
+
+const { title, viewAllLabel, pricePrefix, priceSuffix, products } = Astro.props;
+
+const cleanTitle = stegaClean(title ?? "");
+const cleanViewAllLabel = stegaClean(viewAllLabel ?? "");
+const cleanPricePrefix = stegaClean(pricePrefix ?? "");
+const cleanPriceSuffix = stegaClean(priceSuffix ?? "");
+
+// Pre-clean text fields here (as index.astro does for category cards) so the
+// presentational tile receives plain strings.
+const cards = products.map((product) => ({
+  name: stegaClean(product.name ?? ""),
+  slug: stegaClean(product.slug ?? ""),
+  categorie: stegaClean(product.categorie ?? ""),
+  description: stegaClean(product.description ?? product.dimensions ?? ""),
+  image: product.images,
+  priceWeekend: product.priceWeekend,
+  priceWeek: product.priceWeek,
+}));
+---
+
+<section class="mx-auto max-w-[96rem] px-4 py-8 md:px-8 md:py-12">
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    {
+      cleanTitle && (
+        <h2 class="font-heading text-primary text-2xl font-semibold md:text-3xl">
+          {cleanTitle}
+        </h2>
+      )
+    }
+    {
+      cleanViewAllLabel && (
+        <ArrowLink href="/selection">{cleanViewAllLabel}</ArrowLink>
+      )
+    }
+  </div>
+
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+    {
+      cards.map((card) => (
+        <ProductTile
+          name={card.name}
+          slug={card.slug}
+          categorie={card.categorie}
+          description={card.description}
+          image={card.image}
+          priceWeekend={card.priceWeekend}
+          priceWeek={card.priceWeek}
+          pricePrefix={cleanPricePrefix}
+          priceSuffix={cleanPriceSuffix}
+        />
+      ))
+    }
+  </div>
+</section>

@@ -1,0 +1,99 @@
+---
+import { IconArrowRight } from "@tabler/icons-react";
+import SanityImage from "./SanityImage.astro";
+import type { PRODUCTS_BY_CATEGORY_QUERY_RESULT } from "../lib/sanity.types";
+
+// Presentational tile (like CategoryTile): the caller passes pre-cleaned strings.
+interface Props {
+  name: string;
+  slug: string;
+  categorie: string;
+  description?: string;
+  image: PRODUCTS_BY_CATEGORY_QUERY_RESULT[number]["images"];
+  priceWeekend?: number | null;
+  priceWeek?: number | null;
+  pricePrefix?: string;
+  priceSuffix?: string;
+  class?: string;
+}
+
+const {
+  name,
+  slug,
+  categorie,
+  description,
+  image,
+  priceWeekend,
+  priceWeek,
+  pricePrefix,
+  priceSuffix,
+  class: className,
+} = Astro.props;
+
+// Selection data has no per-day price; surface the week-end rate as a
+// "starting from" figure, falling back to the weekly rate (ignore null/zero).
+const fromPrice =
+  typeof priceWeekend === "number" && priceWeekend > 0
+    ? priceWeekend
+    : typeof priceWeek === "number" && priceWeek > 0
+      ? priceWeek
+      : null;
+---
+
+<a
+  href={`/produits/${categorie}/${slug}`}
+  class:list={[
+    "group border-border bg-card flex flex-col overflow-hidden rounded-2xl border",
+    className,
+  ]}
+>
+  <div
+    class="bg-secondary/50 border-border relative aspect-[16/10] overflow-hidden border-b"
+  >
+    {
+      image?.asset ? (
+        <SanityImage
+          image={image}
+          width={700}
+          class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        />
+      ) : (
+        <div class="bg-muted absolute inset-0" />
+      )
+    }
+  </div>
+
+  <div class="flex flex-1 flex-col px-4 pt-4 pb-4 md:px-5 md:pb-5">
+    <h3
+      class="font-heading text-primary text-lg leading-tight font-semibold md:text-xl"
+    >
+      {name}
+    </h3>
+    {
+      description && (
+        <p class="text-muted-foreground mt-1.5 line-clamp-2 text-sm leading-snug">
+          {description}
+        </p>
+      )
+    }
+
+    <div class="mt-auto flex items-center justify-between gap-3 pt-5">
+      {
+        fromPrice != null ? (
+          <p class="text-brand-accent text-sm font-medium tabular-nums">
+            {pricePrefix && <span>{pricePrefix} </span>}
+            {fromPrice}€{priceSuffix && <span> {priceSuffix}</span>}
+          </p>
+        ) : (
+          <span />
+        )
+      }
+      <span
+        class="border-border text-primary group-hover:border-brand-accent group-hover:bg-brand-accent flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition duration-300 ease-out group-hover:-rotate-45 group-hover:text-white"
+        aria-hidden="true"
+      >
+        <IconArrowRight size={16} />
+      </span>
+    </div>
+  </div>
+</a>

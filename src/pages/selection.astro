@@ -1,0 +1,61 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ProductCard from "../components/ProductCard.astro";
+import { getSelection, getPageBySlug } from "../lib/sanity";
+import { stegaClean } from "@sanity/client/stega";
+
+const { data: selection } = await getSelection();
+const { data: categoryTemplatePage } =
+  await getPageBySlug("produits-categorie");
+
+const products = (selection?.essentials ?? []).filter(
+  (product) => product != null,
+);
+
+if (products.length === 0) {
+  return Astro.redirect("/produits");
+}
+
+const labels = categoryTemplatePage?.labels;
+const capacityUnit = stegaClean(labels?.capacityUnit ?? "");
+const priceWeekendShortSuffix = stegaClean(
+  labels?.priceWeekendShortSuffix ?? "",
+);
+const priceWeekShortSuffix = stegaClean(labels?.priceWeekShortSuffix ?? "");
+
+const title = stegaClean(selection?.title ?? "");
+---
+
+<Layout title={`${title} - Fidéloc`}>
+  <section class="mx-auto max-w-7xl px-4 py-16 md:px-8">
+    <!-- Breadcrumb -->
+    <nav class="text-muted-foreground mb-8 text-sm">
+      <a href="/produits" class="text-brand-accent hover:underline">
+        {stegaClean(labels?.breadcrumbCatalogLabel ?? "")}
+      </a>
+      <span class="mx-2">/</span>
+      <span>{title}</span>
+    </nav>
+    <h1 class="font-heading text-primary text-4xl font-bold tracking-tight">
+      {title}
+    </h1>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pb-20 md:px-8">
+    <ul class="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-3 xl:grid-cols-4">
+      {
+        products.map((product) => (
+          <li>
+            <ProductCard
+              product={product}
+              categorie={stegaClean(product.categorie ?? "")}
+              capacityUnit={capacityUnit}
+              priceWeekendShortSuffix={priceWeekendShortSuffix}
+              priceWeekShortSuffix={priceWeekShortSuffix}
+            />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Layout>

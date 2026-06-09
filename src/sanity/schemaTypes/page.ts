@@ -6,6 +6,7 @@ const templatesWithUiLabels = new Set([
   "productsIndex",
   "productCategory",
   "productDetail",
+  "selection",
 ]);
 
 const getTemplate = (document: unknown): string => {
@@ -59,6 +60,7 @@ export const pageType = defineType({
           { title: "Catalogue produits", value: "productsIndex" },
           { title: "Template catégorie produit", value: "productCategory" },
           { title: "Template fiche produit", value: "productDetail" },
+          { title: "Sélection", value: "selection" },
           { title: "Moodboard", value: "moodboard" },
         ],
         layout: "dropdown",
@@ -78,6 +80,14 @@ export const pageType = defineType({
       type: "array",
       of: [{ type: "block" }],
       group: "editorial",
+    }),
+    defineField({
+      name: "essentials",
+      title: "Produits de la sélection",
+      type: "array",
+      of: [{ type: "reference", to: [{ type: "product" }] }],
+      group: "editorial",
+      hidden: ({ document }) => getTemplate(document) !== "selection",
     }),
     defineField({
       name: "labels",
@@ -422,6 +432,26 @@ export const pageType = defineType({
           title: "Préfixe retour catégorie",
           type: "string",
           hidden: showOnlyForTemplates(["productDetail"]),
+        }),
+        defineField({
+          name: "essentialsViewAllLabel",
+          title: "Sélection · Libellé « Voir la sélection »",
+          type: "string",
+          hidden: showOnlyForTemplates(["selection"]),
+        }),
+        defineField({
+          name: "essentialsPricePrefix",
+          title: "Sélection · Préfixe prix",
+          description: "Ex : À partir de",
+          type: "string",
+          hidden: showOnlyForTemplates(["selection"]),
+        }),
+        defineField({
+          name: "essentialsPriceSuffix",
+          title: "Sélection · Suffixe prix",
+          description: "Ex : / week-end",
+          type: "string",
+          hidden: showOnlyForTemplates(["selection"]),
         }),
       ],
     }),

@@ -1,9 +1,37 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
 import ArrowLink from "./ArrowLink.astro";
+import {
+  IconSearch,
+  IconFileInvoice,
+  IconCalendarEvent,
+  IconTruck,
+  IconPackage,
+  IconPhone,
+  IconMapPin,
+  IconClock,
+  IconCircleCheck,
+  IconRefresh,
+  IconMoodSmile,
+  IconSparkles,
+} from "@tabler/icons-react";
+
+type IconKey =
+  | "search"
+  | "quote"
+  | "calendar"
+  | "delivery"
+  | "package"
+  | "phone"
+  | "location"
+  | "clock"
+  | "check"
+  | "return"
+  | "smile"
+  | "sparkles";
 
 interface Step {
-  number?: string | null;
+  icon?: IconKey | null;
   title?: string | null;
   description?: string | null;
 }
@@ -16,43 +44,81 @@ interface Props {
 
 const { title, contactLabel, steps } = Astro.props;
 
+const ICONS = {
+  search: IconSearch,
+  quote: IconFileInvoice,
+  calendar: IconCalendarEvent,
+  delivery: IconTruck,
+  package: IconPackage,
+  phone: IconPhone,
+  location: IconMapPin,
+  clock: IconClock,
+  check: IconCircleCheck,
+  return: IconRefresh,
+  smile: IconMoodSmile,
+  sparkles: IconSparkles,
+} as const;
+
+// Sensible defaults so steps still get a meaningful icon before the client
+// picks one in the Studio.
+const FALLBACKS = [IconSearch, IconFileInvoice, IconTruck, IconMoodSmile];
+
 const cleanTitle = stegaClean(title ?? "");
 const cleanContactLabel = stegaClean(contactLabel ?? "");
-const cleanSteps = (steps ?? []).map((step) => ({
-  number: stegaClean(step?.number ?? ""),
-  title: stegaClean(step?.title ?? ""),
-  description: stegaClean(step?.description ?? ""),
-}));
+const cleanSteps = (steps ?? []).map((step, i) => {
+  const key = stegaClean(step?.icon ?? "") as IconKey | "";
+  return {
+    Icon: (key && ICONS[key]) || FALLBACKS[i % FALLBACKS.length],
+    title: stegaClean(step?.title ?? ""),
+    description: stegaClean(step?.description ?? ""),
+  };
+});
+
+// Three steps fit a 3-up row; everything else flows 4-up on desktop. Knowing the
+// column count lets us suppress the dashed connector at the end of each row so it
+// never dangles into the gutter.
+const cols = cleanSteps.length === 3 ? 3 : 4;
+const gridColsClass = cols === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4";
 ---
 
 {
   cleanSteps.length > 0 && (
-    <section class="mx-auto max-w-7xl px-4 py-20 md:px-8">
-      <div class="mb-10 flex items-baseline justify-between">
-        <h2 class="font-heading text-primary text-2xl font-semibold md:text-3xl">
-          {cleanTitle}
-        </h2>
-        {cleanContactLabel && (
-          <ArrowLink href="/contact">{cleanContactLabel}</ArrowLink>
-        )}
-      </div>
+    <section class="mx-auto max-w-[96rem] px-4 py-8 md:px-8 md:py-12">
+      <div class="bg-card border-border rounded-2xl border p-6 md:p-10">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          {cleanTitle && (
+            <h2 class="font-heading text-primary text-2xl font-semibold md:text-3xl">
+              {cleanTitle}
+            </h2>
+          )}
+          {cleanContactLabel && (
+            <ArrowLink href="/contact">{cleanContactLabel}</ArrowLink>
+          )}
+        </div>
 
-      <div class="grid gap-6 md:grid-cols-3">
-        {cleanSteps.map((step) => (
-          <div class="flex gap-5">
-            <div class="border-border text-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-full border text-sm font-semibold">
-              {step.number}
-            </div>
-            <div>
-              <h2 class="font-heading text-primary text-lg font-semibold">
-                {step.title}
-              </h2>
-              <p class="text-muted-foreground mt-1.5 text-sm leading-relaxed">
-                {step.description}
-              </p>
-            </div>
-          </div>
-        ))}
+        <div
+          class={`mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 ${gridColsClass}`}
+        >
+          {cleanSteps.map((step) => {
+            const StepIcon = step.Icon;
+            return (
+              <div class="flex flex-col">
+                <div class="bg-secondary text-primary flex h-11 w-11 items-center justify-center rounded-full">
+                  <StepIcon size={20} stroke={1.6} aria-hidden="true" />
+                </div>
+
+                <h3 class="font-heading text-primary mt-5 text-lg font-semibold">
+                  {step.title}
+                </h3>
+                {step.description && (
+                  <p class="text-muted-foreground mt-1.5 text-sm leading-relaxed">
+                    {step.description}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   )

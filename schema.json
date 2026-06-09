@@ -127,6 +127,13 @@
         },
         "optional": true
       },
+      "heroHeadlineStrike": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
       "heroDescription": {
         "type": "objectAttribute",
         "value": {
@@ -145,6 +152,43 @@
         "type": "objectAttribute",
         "value": {
           "type": "string"
+        },
+        "optional": true
+      },
+      "heroStats": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "array",
+          "of": {
+            "type": "object",
+            "attributes": {
+              "value": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string"
+                },
+                "optional": true
+              },
+              "label": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string"
+                },
+                "optional": true
+              }
+            },
+            "rest": {
+              "type": "object",
+              "attributes": {
+                "_key": {
+                  "type": "objectAttribute",
+                  "value": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
         },
         "optional": true
       },
@@ -169,10 +213,60 @@
           "of": {
             "type": "object",
             "attributes": {
-              "number": {
+              "icon": {
                 "type": "objectAttribute",
                 "value": {
-                  "type": "string"
+                  "type": "union",
+                  "of": [
+                    {
+                      "type": "string",
+                      "value": "search"
+                    },
+                    {
+                      "type": "string",
+                      "value": "quote"
+                    },
+                    {
+                      "type": "string",
+                      "value": "calendar"
+                    },
+                    {
+                      "type": "string",
+                      "value": "delivery"
+                    },
+                    {
+                      "type": "string",
+                      "value": "package"
+                    },
+                    {
+                      "type": "string",
+                      "value": "phone"
+                    },
+                    {
+                      "type": "string",
+                      "value": "location"
+                    },
+                    {
+                      "type": "string",
+                      "value": "clock"
+                    },
+                    {
+                      "type": "string",
+                      "value": "check"
+                    },
+                    {
+                      "type": "string",
+                      "value": "return"
+                    },
+                    {
+                      "type": "string",
+                      "value": "smile"
+                    },
+                    {
+                      "type": "string",
+                      "value": "sparkles"
+                    }
+                  ]
                 },
                 "optional": true
               },
@@ -327,6 +421,36 @@
     }
   },
   {
+    "type": "type",
+    "name": "product.reference",
+    "value": {
+      "type": "object",
+      "attributes": {
+        "_ref": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          }
+        },
+        "_type": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string",
+            "value": "reference"
+          }
+        },
+        "_weak": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "boolean"
+          },
+          "optional": true
+        }
+      },
+      "dereferencesTo": "product"
+    }
+  },
+  {
     "name": "page",
     "type": "document",
     "attributes": {
@@ -404,6 +528,10 @@
             {
               "type": "string",
               "value": "productDetail"
+            },
+            {
+              "type": "string",
+              "value": "selection"
             },
             {
               "type": "string",
@@ -594,6 +722,28 @@
                   }
                 }
               }
+            }
+          }
+        },
+        "optional": true
+      },
+      "essentials": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "array",
+          "of": {
+            "type": "object",
+            "attributes": {
+              "_key": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string"
+                }
+              }
+            },
+            "rest": {
+              "type": "inline",
+              "name": "product.reference"
             }
           }
         },
@@ -976,6 +1126,27 @@
               "optional": true
             },
             "backToCategoryPrefix": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "essentialsViewAllLabel": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "essentialsPricePrefix": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "essentialsPriceSuffix": {
               "type": "objectAttribute",
               "value": {
                 "type": "string"

@@ -1,0 +1,55 @@
+---
+// Edge-to-edge ticker that sits directly under the hero — a slow-scrolling band
+// of category names separated by an orange star, echoing the design's marquee.
+// The track is duplicated so a -50% translate loops seamlessly; if the catalog
+// is short, the base list is repeated until it's long enough to fill the band.
+interface Props {
+  items?: string[];
+}
+
+const { items = [] } = Astro.props;
+
+const base = items.filter(Boolean);
+let filled = [...base];
+while (filled.length > 0 && filled.length < 8) {
+  filled = [...filled, ...base];
+}
+const track = [...filled, ...filled];
+---
+
+{
+  track.length > 0 && (
+    <section
+      class="border-border bg-secondary relative mt-12 overflow-hidden border-y py-4 select-none md:mt-16"
+      aria-hidden="true"
+    >
+      <div class="marquee-track flex w-max items-center whitespace-nowrap">
+        {track.map((word) => (
+          <span class="font-heading text-primary inline-flex items-center gap-12 pr-12 text-2xl font-medium tracking-tight md:text-3xl">
+            {word}
+            <span class="text-brand-accent text-base">✦</span>
+          </span>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .marquee-track {
+    animation: marquee 38s linear infinite;
+  }
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+    }
+  }
+</style>
