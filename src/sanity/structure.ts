@@ -9,6 +9,9 @@ export const structure: StructureResolver = (S) =>
         .child(
           S.document().schemaType("siteSettings").documentId("siteSettings"),
         ),
+      S.listItem()
+        .title("Sélection")
+        .child(S.document().schemaType("page").documentId("selection")),
       S.divider(),
       S.documentTypeListItem("page").title("Pages"),
       S.documentTypeListItem("category").title("Catégories"),

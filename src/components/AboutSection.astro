@@ -1,5 +1,6 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
+import { IconArrowRight } from "@tabler/icons-react";
 import LogoWhite from "../assets/logo-white.svg";
 
 interface Props {
@@ -32,16 +33,18 @@ const cleanCtaLabel = stegaClean(ctaLabel ?? "");
   class="from-primary via-primary relative mt-14 overflow-hidden bg-linear-to-br to-[#0f1a2e] py-16 md:py-24"
 >
   <div
-    class="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 md:grid-cols-5 md:px-8"
+    class="relative z-10 mx-auto grid max-w-[96rem] gap-10 px-4 md:grid-cols-5 md:px-8"
   >
     <div class="md:col-span-3">
-      <h2
-        class="font-heading text-3xl leading-tight font-bold text-white md:text-4xl"
-      >
-        {cleanHeadlineLine1}
-        {cleanHeadlineLine2 && <br />}
-        {cleanHeadlineLine2}
-      </h2>
+      {
+        (cleanHeadlineLine1 || cleanHeadlineLine2) && (
+          <h2 class="font-heading text-3xl leading-tight font-bold text-white md:text-4xl">
+            {cleanHeadlineLine1}
+            {cleanHeadlineLine2 && <br />}
+            {cleanHeadlineLine2}
+          </h2>
+        )
+      }
       <div
         class="mt-6 max-w-lg space-y-4 text-sm leading-relaxed text-white/60"
       >
@@ -52,9 +55,14 @@ const cleanCtaLabel = stegaClean(ctaLabel ?? "");
         cleanCtaLabel && (
           <a
             href="/a-propos"
-            class="mt-6 inline-flex items-center gap-2 rounded-(--radius) border border-white/20 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10"
+            class="group/btn mt-6 inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-white/10"
           >
             {cleanCtaLabel}
+            <IconArrowRight
+              size={16}
+              aria-hidden="true"
+              className="transition-transform duration-300 ease-out group-hover/btn:-rotate-45"
+            />
           </a>
         )
       }
@@ -66,7 +74,7 @@ const cleanCtaLabel = stegaClean(ctaLabel ?? "");
       >
         {
           cleanBadge && (
-            <p class="text-xs font-medium tracking-wider text-white/40">
+            <p class="text-xs font-medium tracking-wider text-white/55">
               {cleanBadge}
             </p>
           )

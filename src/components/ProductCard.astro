@@ -3,8 +3,21 @@ import type { PRODUCTS_BY_CATEGORY_QUERY_RESULT } from "../lib/sanity.types";
 import { stegaClean } from "@sanity/client/stega";
 import SanityImage from "./SanityImage.astro";
 
+// Structural type listing only the fields actually read here, so both the
+// per-category query and the (multi-category) selection query satisfy it.
+type ProductCardData = {
+  code: string | null;
+  name: string | null;
+  slug: string | null;
+  dimensions: string | null;
+  capacity: number | null;
+  priceWeek: number | null;
+  priceWeekend: number | null;
+  images: PRODUCTS_BY_CATEGORY_QUERY_RESULT[number]["images"];
+};
+
 interface Props {
-  product: PRODUCTS_BY_CATEGORY_QUERY_RESULT[number];
+  product: ProductCardData;
   categorie: string;
   capacityUnit: string;
   priceWeekendShortSuffix: string;

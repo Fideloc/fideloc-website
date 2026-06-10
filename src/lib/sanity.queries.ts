@@ -2,9 +2,10 @@ import { defineQuery } from "groq";
 
 export const SITE_SETTINGS_QUERY = defineQuery(`*[_type == "siteSettings"][0]{
   companyName, slogan, phone, email, serviceArea, deliveryFeeLabel, deliveryFeeText,
-  heroHeadline, heroHeadlineAccent, heroDescription, heroPrimaryCta, heroSecondaryCta,
+  heroHeadline, heroHeadlineAccent, heroHeadlineStrike, heroDescription, heroPrimaryCta, heroSecondaryCta,
+  heroStats[]{ _key, value, label },
   howItWorksTitle, howItWorksContactLabel,
-  howItWorksSteps[]{ _key, number, title, description },
+  howItWorksSteps[]{ _key, icon, title, description },
   footerCategoriesLabel, footerCompanyLabel, footerLegalLabel, footerBackToTopLabel,
   navigation[]{ _key, label, url, page->{ title, "slug": slug.current } },
   footerLinks[]{ _key, label, url, page->{ title, "slug": slug.current } }
@@ -36,6 +37,21 @@ export const PRODUCT_BY_SLUG_QUERY =
 
 export const ALL_PRODUCT_SLUGS_QUERY = defineQuery(`*[_type == "product"]{
   "slug": slug.current, "categorie": category->slug.current
+}`);
+
+export const SELECTION_QUERY =
+  defineQuery(`*[_type == "page" && slug.current == "selection"][0]{
+  _id, title, "slug": slug.current,
+  "viewAllLabel": labels.essentialsViewAllLabel,
+  "pricePrefix": labels.essentialsPricePrefix,
+  "priceSuffix": labels.essentialsPriceSuffix,
+  essentials[]->{
+    _id, name, code, "slug": slug.current,
+    "categorie": category->slug.current,
+    dimensions, capacity, priceWeek, priceWeekend,
+    "description": pt::text(description),
+    images[0]{ asset, alt }
+  }
 }`);
 
 export const PAGE_BY_SLUG_QUERY =

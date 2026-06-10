@@ -248,12 +248,13 @@ const hasPricing = product.priceWeekend != null || product.priceWeek != null;
         <!-- CTA -->
         <a
           href={`/contact?produit=${encodeURIComponent(productName)}`}
-          class="bg-brand-accent hover:bg-brand-accent/90 group/cta mt-10 inline-flex w-full items-center justify-center gap-2 rounded-(--radius) px-6 py-3.5 text-sm font-medium tracking-wide text-white transition-all sm:w-auto sm:px-7"
+          class="bg-brand-accent hover:bg-brand-accent/90 group/cta mt-10 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-medium tracking-wide text-white transition-all sm:w-auto sm:px-7"
         >
           {quoteCtaLabel}
           <IconArrowRight
             size={16}
-            className="transition-transform duration-300 group-hover/cta:translate-x-0.5"
+            aria-hidden="true"
+            className="transition-transform duration-300 ease-out group-hover/cta:-rotate-45"
           />
         </a>
       </div>

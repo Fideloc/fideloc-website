@@ -5,10 +5,13 @@ import {
   getSiteSettings,
   getAllCategories,
   getPageBySlug,
+  getSelection,
   urlFor,
 } from "../lib/sanity";
 import HeroSection from "../components/HeroSection.astro";
+import Marquee from "../components/Marquee.astro";
 import CategoriesSection from "../components/CategoriesSection.astro";
+import EssentialsSection from "../components/EssentialsSection.astro";
 import QuoteCta from "../components/QuoteCta.astro";
 import AboutSection from "../components/AboutSection.astro";
 import HowItWorksSection from "../components/HowItWorksSection.astro";
@@ -17,6 +20,11 @@ const { data: settings } = await getSiteSettings();
 const { data: categories } = await getAllCategories();
 const { data: homePage } = await getPageBySlug("accueil");
 const { data: aboutPage } = await getPageBySlug("a-propos");
+const { data: selection } = await getSelection();
+
+const essentials = (selection?.essentials ?? []).filter(
+  (product) => product != null,
+);
 
 const companyName = stegaClean(settings?.companyName ?? "");
 
@@ -36,6 +44,7 @@ const quoteCtaDescription = stegaClean(homeLabels?.quoteCtaDescription ?? "");
 const quoteCtaButtonLabel = stegaClean(homeLabels?.quoteCtaButtonLabel ?? "");
 const deliveryFeeLabel = stegaClean(settings?.deliveryFeeLabel ?? "");
 const deliveryFeeText = stegaClean(settings?.deliveryFeeText ?? "");
+const phone = stegaClean(settings?.phone ?? "");
 const aboutIntro = stegaClean(aboutPage?.intro ?? "");
 const aboutHeadlineLine1 = stegaClean(
   homeLabels?.aboutTeaserHeadlineLine1 ?? "",
@@ -59,9 +68,11 @@ const categoryCards = (categories ?? [])
     Boolean(cat.name && cat.slug),
   )
   .map((cat) => ({
-    name: cat.name,
-    slug: cat.slug,
-    description: cat.description,
+    name: stegaClean(cat.name),
+    slug: stegaClean(cat.slug),
+    description: cat.description
+      ? stegaClean(cat.description)
+      : cat.description,
     imageUrl: cat.image?.asset
       ? urlFor(cat.image)
           .width(600)
@@ -77,19 +88,11 @@ const categoryCards = (categories ?? [])
   title={companyName ? `${companyName} - Location d'equipement` : "Fideloc"}
 >
   <HeroSection settings={settings} />
+  <Marquee items={categoryCards.map((cat) => stegaClean(cat.name))} />
   <CategoriesSection
     sectionTitle={categoriesSectionTitle}
     viewAllLabel={categoriesViewAllLabel}
-    categories={categoryCards}
-  />
-  <QuoteCta
-    badge={quoteCtaBadge}
-    headlineLine1={quoteCtaHeadlineLine1}
-    headlineLine2={quoteCtaHeadlineLine2}
-    description={quoteCtaDescription}
-    buttonLabel={quoteCtaButtonLabel}
-    deliveryFeeLabel={deliveryFeeLabel}
-    deliveryFeeText={deliveryFeeText}
+    categories={categoryCards.slice(0, 6)}
   />
   <AboutSection
     intro={aboutIntro}
@@ -99,9 +102,30 @@ const categoryCards = (categories ?? [])
     badge={aboutBadge}
     ctaLabel={aboutCtaLabel}
   />
+  {
+    essentials.length > 0 && (
+      <EssentialsSection
+        title={selection?.title}
+        viewAllLabel={selection?.viewAllLabel}
+        pricePrefix={selection?.pricePrefix}
+        priceSuffix={selection?.priceSuffix}
+        products={essentials.slice(0, 3)}
+      />
+    )
+  }
   <HowItWorksSection
     title={howItWorksTitle}
     contactLabel={howItWorksContactLabel}
     steps={howItWorksSteps}
+  />
+  <QuoteCta
+    badge={quoteCtaBadge}
+    headlineLine1={quoteCtaHeadlineLine1}
+    headlineLine2={quoteCtaHeadlineLine2}
+    description={quoteCtaDescription}
+    buttonLabel={quoteCtaButtonLabel}
+    phone={phone}
+    deliveryFeeLabel={deliveryFeeLabel}
+    deliveryFeeText={deliveryFeeText}
   />
 </Layout>

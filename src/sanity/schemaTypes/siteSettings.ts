@@ -62,7 +62,15 @@ export const siteSettingsType = defineType({
       name: "heroHeadlineAccent",
       title: "Titre accentué",
       type: "string",
-      description: "Partie mise en couleur du titre hero",
+      description: "Mot mis en couleur du titre hero (ex : sans)",
+      group: "hero",
+    }),
+    defineField({
+      name: "heroHeadlineStrike",
+      title: "Titre barré",
+      type: "string",
+      description:
+        "Mot barré qui suit le titre accentué (ex : l'acheter). Laisser vide pour ne rien barrer.",
       group: "hero",
     }),
     defineField({
@@ -88,6 +96,39 @@ export const siteSettingsType = defineType({
       group: "hero",
     }),
     defineField({
+      name: "heroStats",
+      title: "Chiffres clés",
+      type: "array",
+      group: "hero",
+      description:
+        "Petits chiffres affichés sous les boutons du hero. Laisser vide pour ne rien afficher.",
+      validation: (rule) => rule.max(4),
+      of: [
+        {
+          type: "object",
+          fields: [
+            defineField({
+              name: "value",
+              title: "Valeur",
+              type: "string",
+              description: "Ex : 600+, 10, 48h",
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "label",
+              title: "Libellé",
+              type: "string",
+              description: "Ex : Références, Catégories, Devis garanti",
+              validation: (rule) => rule.required(),
+            }),
+          ],
+          preview: {
+            select: { title: "value", subtitle: "label" },
+          },
+        },
+      ],
+    }),
+    defineField({
       name: "howItWorksTitle",
       title: "Titre de la section",
       type: "string",
@@ -111,11 +152,27 @@ export const siteSettingsType = defineType({
           type: "object",
           fields: [
             defineField({
-              name: "number",
-              title: "Numéro",
+              name: "icon",
+              title: "Icône",
               type: "string",
-              description: "Ex : 01, 02, 03",
-              validation: (rule) => rule.required(),
+              description: "Icône illustrant l'étape",
+              options: {
+                layout: "dropdown",
+                list: [
+                  { title: "Recherche / Choisir", value: "search" },
+                  { title: "Devis / Document", value: "quote" },
+                  { title: "Calendrier", value: "calendar" },
+                  { title: "Livraison / Camion", value: "delivery" },
+                  { title: "Colis", value: "package" },
+                  { title: "Téléphone", value: "phone" },
+                  { title: "Localisation", value: "location" },
+                  { title: "Horloge / Délai", value: "clock" },
+                  { title: "Validé", value: "check" },
+                  { title: "Reprise / Retour", value: "return" },
+                  { title: "Satisfaction", value: "smile" },
+                  { title: "Étincelle", value: "sparkles" },
+                ],
+              },
             }),
             defineField({
               name: "title",
@@ -131,7 +188,7 @@ export const siteSettingsType = defineType({
             }),
           ],
           preview: {
-            select: { title: "title", subtitle: "number" },
+            select: { title: "title", subtitle: "icon" },
           },
         },
       ],

@@ -10,18 +10,24 @@ interface Props {
 const { href, direction = "right", class: className } = Astro.props;
 ---
 
+<!--
+  Standardized link affordance for the whole site: a single hover gesture — the
+  arrow rotates 45° on hover, echoing the circular arrow on the category tiles.
+  Forward arrows tip up-right, back arrows tip up-left; same animation either way.
+-->
 <a
   href={href}
   class:list={[
-    "text-primary group/arrow-link hover:text-brand-accent inline-flex items-center gap-1 text-sm font-medium transition-colors",
+    "group/arrow-link text-primary hover:text-brand-accent inline-flex items-center gap-1.5 text-sm font-medium transition-colors",
     className,
   ]}
 >
   {
     direction === "left" && (
       <IconArrowLeft
-        size={14}
-        className="transition-transform group-hover/arrow-link:-translate-x-0.5"
+        size={15}
+        aria-hidden="true"
+        className="transition-transform duration-300 ease-out group-hover/arrow-link:-rotate-45"
       />
     )
   }
@@ -29,8 +35,9 @@ const { href, direction = "right", class: className } = Astro.props;
   {
     direction === "right" && (
       <IconArrowRight
-        size={14}
-        className="transition-transform group-hover/arrow-link:translate-x-0.5"
+        size={15}
+        aria-hidden="true"
+        className="transition-transform duration-300 ease-out group-hover/arrow-link:-rotate-45"
       />
     )
   }

@@ -1,6 +1,6 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
-import CategoryCard from "./CategoryCard.astro";
+import CategoryTile from "./CategoryTile.astro";
 import ArrowLink from "./ArrowLink.astro";
 
 interface Props {
@@ -18,13 +18,50 @@ const { sectionTitle, viewAllLabel, categories } = Astro.props;
 
 const cleanSectionTitle = stegaClean(sectionTitle ?? "");
 const cleanViewAllLabel = stegaClean(viewAllLabel ?? "");
+
+// Mosaic sizing on a 6-column desktop grid (2 columns below `lg`).
+// The first category is featured large, the next two are wide, and the rest
+// flow as standard tiles — with the final row balanced so it never looks
+// orphaned, whatever the category count.
+function tileClass(index: number, total: number): string {
+  // Tiny catalogs: keep the grid full without leaving empty desktop cells.
+  if (total === 1) {
+    return "col-span-2 aspect-[16/10] lg:col-span-6 lg:aspect-auto";
+  }
+  if (total === 2) {
+    return "aspect-[4/3] lg:col-span-3 lg:aspect-auto";
+  }
+
+  if (index === 0) {
+    return "col-span-2 aspect-[16/10] lg:col-span-3 lg:row-span-2 lg:aspect-auto";
+  }
+  if (index === 1 || index === 2) {
+    return "aspect-[4/3] lg:col-span-3 lg:aspect-auto";
+  }
+
+  const restCount = total - 3;
+  const remainder = restCount % 3;
+  if (remainder === 1 && index === total - 1) {
+    return "aspect-[4/3] lg:col-span-6 lg:aspect-auto";
+  }
+  if (remainder === 2 && index >= total - 2) {
+    return "aspect-[4/3] lg:col-span-3 lg:aspect-auto";
+  }
+  return "aspect-[4/3] lg:col-span-2 lg:aspect-auto";
+}
+
+const total = categories.length;
 ---
 
-<section class="mx-auto max-w-7xl px-4 py-14 md:px-8">
-  <div class="mb-8 flex items-baseline justify-between">
-    <h2 class="font-heading text-primary text-2xl font-semibold md:text-3xl">
-      {cleanSectionTitle}
-    </h2>
+<section class="mx-auto max-w-[96rem] px-4 py-14 md:px-8 md:py-20">
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    {
+      cleanSectionTitle && (
+        <h2 class="font-heading text-primary text-2xl font-semibold md:text-3xl">
+          {cleanSectionTitle}
+        </h2>
+      )
+    }
     {
       cleanViewAllLabel && (
         <ArrowLink href="/produits">{cleanViewAllLabel}</ArrowLink>
@@ -32,7 +69,13 @@ const cleanViewAllLabel = stegaClean(viewAllLabel ?? "");
     }
   </div>
 
-  <div class="grid grid-cols-2 gap-6 lg:grid-cols-4">
-    {categories.slice(0, 4).map((cat) => <CategoryCard {...cat} />)}
+  <div
+    class="grid grid-cols-2 gap-3 sm:gap-4 lg:auto-rows-[13rem] lg:grid-cols-6"
+  >
+    {
+      categories.map((cat, i) => (
+        <CategoryTile {...cat} class={tileClass(i, total)} />
+      ))
+    }
   </div>
 </section>
